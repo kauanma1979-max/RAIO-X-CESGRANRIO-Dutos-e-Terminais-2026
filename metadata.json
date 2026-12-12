@@ -1,0 +1,6 @@
+{
+  "name": "RAIO-X CESGRANRIO — Dutos e Terminais",
+  "description": "Plataforma interativa de estudo e análise comparativa Transpetro (Dutos e Terminais): evolução da banca, mapa do edital, laboratórios técnicos, sticky notes e simulador CESGRANRIO.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
