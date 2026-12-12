@@ -1,7 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
 import {
   AnswerRecord,
+  CompletedSimuladoRecord,
   CustomOrangeNote,
+  ExamQuestionUserState,
   NucleusId,
   ReviewInterval,
   SkillKey,
@@ -37,6 +39,8 @@ function createInitialProgress(): UserProgress {
     customOrangeNotes: [],
     completedModuleSteps: {},
     generatedQuestions: [],
+    examQuestionStates: {},
+    completedSimulados: [],
   };
 }
 
@@ -259,6 +263,36 @@ export function useStudyProgress() {
     }));
   }, []);
 
+  const updateExamQuestionState = useCallback(
+    (questionNumber: number, patch: Partial<ExamQuestionUserState>) => {
+      setProgress((prev) => {
+        const current = (prev.examQuestionStates || {})[questionNumber] || {
+          analyzed: false,
+          studied: false,
+          favorited: false,
+          flaggedForReview: false,
+          reviewStatus: 'nao_iniciado' as const,
+          personalNote: '',
+        };
+        return {
+          ...prev,
+          examQuestionStates: {
+            ...(prev.examQuestionStates || {}),
+            [questionNumber]: { ...current, ...patch },
+          },
+        };
+      });
+    },
+    []
+  );
+
+  const addCompletedSimulado = useCallback((record: CompletedSimuladoRecord) => {
+    setProgress((prev) => ({
+      ...prev,
+      completedSimulados: [record, ...(prev.completedSimulados || [])],
+    }));
+  }, []);
+
   const resetProgress = useCallback(() => {
     const fresh = createInitialProgress();
     setProgress(fresh);
@@ -274,6 +308,8 @@ export function useStudyProgress() {
     toggleModuleStep,
     addGeneratedQuestions,
     deleteGeneratedQuestion,
+    updateExamQuestionState,
+    addCompletedSimulado,
     resetProgress,
   };
 }

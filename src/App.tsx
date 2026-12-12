@@ -12,12 +12,14 @@ import { SimulatorTab } from './components/tabs/SimulatorTab';
 import { GeneratorTab } from './components/tabs/GeneratorTab';
 import { SmartReviewTab } from './components/tabs/SmartReviewTab';
 import { PerformanceTab } from './components/tabs/PerformanceTab';
+import { ExamAnalysisTab } from './components/tabs/ExamAnalysisTab';
 import {
   ArrowRightLeft,
   BarChart3,
   BookOpen,
   ClipboardCheck,
   Clock,
+  FileSearch,
   LayoutDashboard,
   Map,
   Microscope,
@@ -34,6 +36,7 @@ interface NavItem {
 
 const ALL_TABS: NavItem[] = [
   { id: 'overview', label: 'Visão Geral', shortLabel: 'Visão Geral', icon: LayoutDashboard },
+  { id: 'exam_analysis', label: 'Análise da Prova', shortLabel: 'Análise Prova', icon: FileSearch },
   { id: 'comparison', label: 'O que mudou 2023 × 2026', shortLabel: '2023 × 2026', icon: ArrowRightLeft },
   { id: 'syllabus', label: 'Mapa do Edital', shortLabel: 'Edital', icon: Map },
   { id: 'library', label: 'Biblioteca de Conhecimentos', shortLabel: 'Biblioteca', icon: BookOpen },
@@ -47,6 +50,7 @@ const ALL_TABS: NavItem[] = [
 
 const TOP_LINKS: { id: TabId; label: string }[] = [
   { id: 'overview', label: 'Visão Geral' },
+  { id: 'exam_analysis', label: 'Análise da Prova' },
   { id: 'library', label: 'Biblioteca' },
   { id: 'simulator', label: 'Simulador' },
   { id: 'generator', label: 'Gerador 2026' },
@@ -68,6 +72,8 @@ export default function App() {
     toggleModuleStep,
     addGeneratedQuestions,
     deleteGeneratedQuestion,
+    updateExamQuestionState,
+    addCompletedSimulado,
     resetProgress,
   } = useStudyProgress();
 
@@ -210,6 +216,19 @@ export default function App() {
             transition={{ duration: 0.18 }}
           >
             {activeTab === 'overview' && <OverviewTab onNavigate={setActiveTab} />}
+            {activeTab === 'exam_analysis' && (
+              <ExamAnalysisTab
+                answers={progress.answers}
+                generatedQuestions={progress.generatedQuestions || []}
+                examQuestionStates={progress.examQuestionStates || {}}
+                completedSimulados={progress.completedSimulados || []}
+                onUpdateExamQuestionState={updateExamQuestionState}
+                onAddGeneratedQuestions={addGeneratedQuestions}
+                onDeleteGeneratedQuestion={deleteGeneratedQuestion}
+                onRecordAnswer={recordAnswer}
+                onSaveSimulado={addCompletedSimulado}
+              />
+            )}
             {activeTab === 'comparison' && <ComparisonTab />}
             {activeTab === 'syllabus' && (
               <SyllabusMapTab

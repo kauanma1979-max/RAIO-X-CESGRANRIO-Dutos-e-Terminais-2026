@@ -7,6 +7,7 @@ export type TabId =
   | 'lab'
   | 'simulator'
   | 'generator'
+  | 'exam_analysis'
   | 'review'
   | 'performance';
 
@@ -267,6 +268,63 @@ export interface GeneratedMasterQuestion {
   createdAt: number;
 }
 
+export type ExamDiscipline60 = 'Português' | 'Matemática' | 'Conhecimentos Específicos';
+
+export type ExamChargingMechanism =
+  | 'Reconhecimento de conceitos'
+  | 'Aplicação direta de fórmulas'
+  | 'Interpretação de diagramas'
+  | 'Raciocínio em várias etapas'
+  | 'Tomada de decisão operacional';
+
+export interface ExamQuestionAnalysis {
+  number: number; // 1..60
+  discipline: ExamDiscipline60;
+  specificNucleus?: NucleusId;
+  subject: string;
+  subsubject: string;
+  estimatedDifficulty: 'Básica' | 'Intermediária' | 'Difícil' | 'Muito difícil';
+  chargingType: ExamChargingMechanism;
+  statement: string;
+  referenceText?: string;
+  givenData?: string;
+  alternatives: string[];
+  referenceAnswerIndex: number; // 0..4 (resolução técnica de referência)
+  // 12 campos exigidos na Seção 3.4:
+  centralConcept: string;
+  whatBancaDemands: string;
+  resolutionMethod: string;
+  applicableFormula: string;
+  stepByStep: string[];
+  technicalInterpretation: string;
+  trap: string;
+  commonError: string;
+  crossTopicRelations: string;
+  studyStrategy: string;
+  consistencyFlag?: string;
+  visualType?: OfficialQuestion2026['visualType'];
+}
+
+export interface ExamQuestionUserState {
+  analyzed: boolean;
+  studied: boolean;
+  favorited: boolean;
+  flaggedForReview: boolean;
+  reviewStatus: 'nao_iniciado' | 'em_estudo' | 'revisar' | 'dominado';
+  personalNote: string;
+}
+
+export interface CompletedSimuladoRecord {
+  id: string;
+  title: string;
+  createdAt: number;
+  questionIds: string[];
+  selectedAnswers: Record<string, number>;
+  correctCount: number;
+  wrongCount: number;
+  unansweredCount: number;
+}
+
 export interface UserProgress {
   answers: AnswerRecord[];
   topicStates: Record<string, TopicReviewState>;
@@ -274,4 +332,6 @@ export interface UserProgress {
   customOrangeNotes: CustomOrangeNote[];
   completedModuleSteps: Record<string, boolean>;
   generatedQuestions?: GeneratedMasterQuestion[];
+  examQuestionStates?: Record<number, ExamQuestionUserState>;
+  completedSimulados?: CompletedSimuladoRecord[];
 }
